@@ -6,3 +6,4 @@ nav:
   - Processing backups: index.md
   - Report fields and troubleshooting: reports.md
   - Compare market quotes and trades: compare-quotes.md
+  - Keep an OSRS session reproducible: session-workflow.md
