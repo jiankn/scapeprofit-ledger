@@ -1,0 +1,7 @@
+site_name: ScapeProfit Ledger Automation Guide
+site_url: https://scapeprofit-ledger.readthedocs.io/en/latest/
+repo_url: https://github.com/jiankn/scapeprofit-ledger
+docs_dir: handbook
+nav:
+  - Processing backups: index.md
+  - Report fields and troubleshooting: reports.md
