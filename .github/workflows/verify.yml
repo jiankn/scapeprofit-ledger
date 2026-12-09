@@ -1,0 +1,52 @@
+name: Verify and publish documentation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
+      - run: go vet ./...
+      - run: go install ./cmd/scapeprofit-ledger
+      - shell: pwsh
+        run: |
+          $binary = Join-Path (go env GOPATH) 'bin/scapeprofit-ledger'
+          $report = & $binary examples/ledger.csv | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $report.Count -ne 2 -or $report[0].grossGainGp -ne '60') {
+            throw 'Installed command did not produce the expected sample report'
+          }
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp examples/ledger.csv docs/ledger.csv
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

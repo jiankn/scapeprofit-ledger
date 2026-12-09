@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install ScapeProfit Ledger and combine Old School RuneScape flip ledger CSV backups into per-item JSON reports.">
+  <link rel="canonical" href="https://jiankn.github.io/scapeprofit-ledger/">
+  <title>ScapeProfit Ledger · GE CSV format and CLI guide</title>
+  <style>
+    body { color: #222c25; background: #f7f8f3; font: 1rem/1.6 system-ui, sans-serif; margin: 0; }
+    main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+    a { color: #195539; text-underline-offset: .16em; }
+    pre { background: #e9eee6; padding: 1rem; overflow-x: auto; }
+    dt { font-weight: 700; }
+    dd { margin: 0 0 .8rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ScapeProfit Ledger</h1>
+  <p>Turn Old School RuneScape flip ledger backups into per-item JSON reports.
+     Use it from a terminal or integrate the Go package into your own reporting script.</p>
+
+  <h2>Export your ledger</h2>
+  <p>Open the flip ledger in <a href="https://scapeprofit.com/ge-tracker/">ScapeProfit GE Tracker</a>
+     and select <strong>Export CSV</strong>. For a trial run, use the <a href="ledger.csv">sample export</a>.</p>
+
+  <h2>Run a report</h2>
+  <p>With Go 1.24 or later, install the current tagged release and run it on any number of CSV backups.</p>
+  <pre><code>go install github.com/jiankn/scapeprofit-ledger/cmd/scapeprofit-ledger@v0.1.0
+scapeprofit-ledger january.csv february.csv &gt; report.json</code></pre>
+  <p>With the sample file, item 2 has 6 units and a gross gain of 60 GP.
+     Item 561 has 10 units and a gross gain of 70 GP.</p>
+
+  <h2>CSV and output fields</h2>
+  <dl>
+    <dt><code>id, itemId, itemName</code></dt>
+    <dd>The trade ID identifies records across backups. Item ID groups trades in the report.
+        A conflicting trade ID stops the report. An identical trade counts once.</dd>
+    <dt><code>buy, sell, quantity, createdAt</code></dt>
+    <dd>Record whole GP prices per item, a positive integer quantity, and the recorded time in
+        RFC 3339 format. The item name comes from the most recent record for that item.</dd>
+    <dt><code>units, boughtGp, soldGp, grossGainGp</code></dt>
+    <dd>JSON uses decimal strings for exact totals. Gross gain is the recorded sale proceeds
+        minus purchase costs, before Grand Exchange fees. A negative value indicates a loss.</dd>
+  </dl>
+  <p><a href="https://pkg.go.dev/github.com/jiankn/scapeprofit-ledger">Go API reference</a> ·
+     <a href="https://github.com/jiankn/scapeprofit-ledger">Source and releases</a></p>
+</main>
+</body>
+</html>
