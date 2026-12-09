@@ -7,3 +7,6 @@ nav:
   - Report fields and troubleshooting: reports.md
   - Compare market quotes and trades: compare-quotes.md
   - Keep an OSRS session reproducible: session-workflow.md
+  - Record export provenance: export-provenance.md
+  - Compare two completed ledgers: ledger-delta.md
+  - Track partial fills: partial-fills.md
