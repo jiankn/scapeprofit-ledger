@@ -5,3 +5,4 @@ docs_dir: handbook
 nav:
   - Processing backups: index.md
   - Report fields and troubleshooting: reports.md
+  - Compare market quotes and trades: compare-quotes.md
