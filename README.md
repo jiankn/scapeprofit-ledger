@@ -13,7 +13,7 @@ of your completed trades.
 With Go 1.24 or later:
 
 ```sh
-go install github.com/jiankn/scapeprofit-ledger/cmd/scapeprofit-ledger@v0.1.0
+go install github.com/jiankn/scapeprofit-ledger/cmd/scapeprofit-ledger@v0.2.0
 scapeprofit-ledger january.csv february.csv > report.json
 ```
 
@@ -26,6 +26,10 @@ are measured in GP. Gross gain is sale proceeds minus recorded
 purchase costs, before Grand Exchange fees. All GP and unit totals are decimal
 strings so downstream JavaScript can parse them with `BigInt` when needed.
 Repeated IDs are counted once. Conflicting records with the same ID cause an error.
+
+Use `--since` and `--until` before the filenames to filter by recorded date.
+Dates use UTC midnight, with `--since` included and `--until` excluded.
+See the [date filters guide](https://scapeprofit-ledger.readthedocs.io/en/latest/utc-date-filters/).
 
 ## Go API
 

@@ -30,6 +30,10 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $report.Count -ne 2 -or $report[0].grossGainGp -ne '60') {
             throw 'Installed command did not produce the expected sample report'
           }
+          $empty = & $binary --since 2026-12-10 --until 2026-12-11 examples/ledger.csv
+          if ($LASTEXITCODE -ne 0 -or $empty -ne '[]') {
+            throw 'The installed command did not exclude out-of-period trades'
+          }
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

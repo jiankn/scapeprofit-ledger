@@ -50,10 +50,20 @@ type itemTotals struct {
 // by item ID. Duplicate trades are counted once. Conflicting IDs return an
 // error. Gross gain is calculated before Grand Exchange fees.
 func Summarize(sources ...io.Reader) ([]ItemSummary, error) {
+	return SummarizeBetween(time.Time{}, time.Time{}, sources...)
+}
+
+// SummarizeBetween filters by the recorded time. Since is inclusive and until
+// is exclusive. A zero time leaves its boundary open. All supplied rows are
+// still validated and duplicate IDs still have to agree.
+func SummarizeBetween(since, until time.Time, sources ...io.Reader) ([]ItemSummary, error) {
+	if !since.IsZero() && !until.IsZero() && !since.Before(until) {
+		return nil, fmt.Errorf("since must be before until")
+	}
 	seen := make(map[string]trade)
 	items := make(map[int64]*itemTotals)
 	for index, source := range sources {
-		if err := collect(source, seen, items); err != nil {
+		if err := collect(source, since, until, seen, items); err != nil {
 			return nil, fmt.Errorf("export %d: %w", index+1, err)
 		}
 	}
@@ -73,7 +83,7 @@ func Summarize(sources ...io.Reader) ([]ItemSummary, error) {
 	return report, nil
 }
 
-func collect(source io.Reader, seen map[string]trade, items map[int64]*itemTotals) error {
+func collect(source io.Reader, since, until time.Time, seen map[string]trade, items map[int64]*itemTotals) error {
 	buffer := bufio.NewReader(source)
 	if prefix, _ := buffer.Peek(3); string(prefix) == "\ufeff" {
 		_, _ = buffer.Discard(3)
@@ -108,6 +118,10 @@ func collect(source io.Reader, seen map[string]trade, items map[int64]*itemTotal
 			continue
 		}
 		seen[id] = entry
+		if (!since.IsZero() && entry.recorded.Before(since)) ||
+			(!until.IsZero() && !entry.recorded.Before(until)) {
+			continue
+		}
 
 		item := items[entry.itemID]
 		if item == nil {

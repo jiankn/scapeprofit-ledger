@@ -10,3 +10,6 @@ nav:
   - Record export provenance: export-provenance.md
   - Compare two completed ledgers: ledger-delta.md
   - Track partial fills: partial-fills.md
+  - Replay a reporting period: replay-a-ledger-period.md
+  - Choose UTC date filters: utc-date-filters.md
+  - Reconcile fees across sale prices: fee-reconciliation.md
