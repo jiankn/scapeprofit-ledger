@@ -1,0 +1,22 @@
+name: Verify ledger container
+on:
+  push:
+    branches: [codex/ledger-container]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --tag scapeprofit-ledger:test .
+      - name: Check the image with a real CSV fixture
+        run: |
+          report=$(docker run --rm -i --network none --read-only scapeprofit-ledger:test \
+            --since 2026-12-09 --until 2026-12-10 < examples/ledger.csv)
+          jq -e 'length == 2 and .[0].grossGainGp == "60" and .[1].grossGainGp == "70"' <<< "$report"
+          empty=$(docker run --rm -i --network none --read-only scapeprofit-ledger:test \
+            --since 2026-12-10 --until 2026-12-11 < examples/ledger.csv)
+          test "$empty" = '[]'

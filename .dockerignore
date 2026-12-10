@@ -1,0 +1,7 @@
+**
+!go.mod
+!ledger.go
+!LICENSE
+!cmd/
+!cmd/scapeprofit-ledger/
+!cmd/scapeprofit-ledger/main.go
